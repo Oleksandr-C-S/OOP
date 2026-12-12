@@ -157,8 +157,12 @@ namespace
         SelectObject(hdc, oldPen);
         DeleteObject(axisPen);
 
-        // Labels
-        std::wstringstream labels;
+        // Labels. Use an explicit Unicode-capable font so Ukrainian text renders correctly.
+        HFONT hLabel = CreateFontW(18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+            DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+            CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+        HFONT oldLabelFont = static_cast<HFONT>(SelectObject(hdc, hLabel));
+
         std::wstring s;
         s = L"xMin=" + std::to_wstring(minX);
         TextOutW(hdc, plot.left, plot.bottom + 10, s.c_str(), static_cast<int>(s.size()));
@@ -170,8 +174,11 @@ namespace
         TextOutW(hdc, 8, plot.top - 5, s.c_str(), static_cast<int>(s.size()));
         s = L"yMin=" + std::to_wstring(minY);
         TextOutW(hdc, 8, plot.bottom - 15, s.c_str(), static_cast<int>(s.size()));
-        s = L"Кількість точок: " + std::to_wstring(g_points.size());
+        s = L"\u041A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0442\u043E\u0447\u043E\u043A: " + std::to_wstring(g_points.size());
         TextOutW(hdc, plot.left, client.bottom - 32, s.c_str(), static_cast<int>(s.size()));
+
+        SelectObject(hdc, oldLabelFont);
+        DeleteObject(hLabel);
 
         // Graph polyline
         HPEN graphPen = CreatePen(PS_SOLID, 2, RGB(0, 90, 190));
